@@ -1,6 +1,6 @@
 package controllers;
 
-import entity.Borrowing;
+import dto.BorrowingDTO;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TableColumn;
@@ -14,25 +14,25 @@ import java.time.LocalDate;
 public class HistoryPageController {
 
     @FXML
-    private TableView<Borrowing> table;
+    private TableView<BorrowingDTO> table;
 
     @FXML
-    private TableColumn<Borrowing, String> colMember;
+    private TableColumn<BorrowingDTO, String> colMember;
 
     @FXML
-    private TableColumn<Borrowing, String> colBook;
+    private TableColumn<BorrowingDTO, String> colBook;
 
     @FXML
-    private TableColumn<Borrowing, LocalDate> colIssued;
+    private TableColumn<BorrowingDTO, LocalDate> colIssued;
 
     @FXML
-    private TableColumn<Borrowing, LocalDate> colDue;
+    private TableColumn<BorrowingDTO, LocalDate> colDue;
 
     @FXML
-    private TableColumn<Borrowing, String> colReturned;
+    private TableColumn<BorrowingDTO, String> colReturned;
 
     @FXML
-    private TableColumn<Borrowing, String> colStatus;
+    private TableColumn<BorrowingDTO, String> colStatus;
 
     private final BorrowingService borrowingService = new BorrowingService();
 

@@ -1,6 +1,7 @@
 package service;
 
 import dto.BookDTO;
+import dto.BorrowingDTO;
 import dto.MemberDTO;
 import entity.Borrowing;
 import repository.BorrowingRepository;
@@ -35,7 +36,7 @@ public class BorrowingService {
         }
     }
 
-    public void returnBook(Borrowing borrowing, LocalDate returnDate) throws SQLException {
+    public void returnBook(BorrowingDTO borrowing, LocalDate returnDate) throws SQLException {
         if (borrowing == null) {
             throw new IllegalArgumentException("Select a borrowed book");
         }
@@ -50,11 +51,18 @@ public class BorrowingService {
         }
     }
 
-    public List<Borrowing> getActiveBorrowings() throws SQLException {
-        return borrowingRepository.findActive();
+    public List<BorrowingDTO> getActiveBorrowings() throws SQLException {
+        return borrowingRepository.findActive().stream().map(this::toDto).toList();
     }
 
-    public List<Borrowing> getHistory() throws SQLException {
-        return borrowingRepository.findAll();
+    public List<BorrowingDTO> getHistory() throws SQLException {
+        return borrowingRepository.findAll().stream().map(this::toDto).toList();
+    }
+
+    /** Entity -> DTO (coming from the database). The status is calculated here. */
+    private BorrowingDTO toDto(Borrowing b) {
+        return new BorrowingDTO(b.getBorrowId(), b.getMemberId(), b.getMemberName(),
+                b.getBookId(), b.getBookTitle(), b.getIssueDate(), b.getDueDate(),
+                b.getReturnDate(), b.getStatus());
     }
 }

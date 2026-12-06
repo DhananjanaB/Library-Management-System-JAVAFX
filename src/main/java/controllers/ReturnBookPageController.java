@@ -1,6 +1,6 @@
 package controllers;
 
-import entity.Borrowing;
+import dto.BorrowingDTO;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -20,7 +20,7 @@ public class ReturnBookPageController {
     private Button btnreturnbook;
 
     @FXML
-    private ComboBox<Borrowing> cmbBorrowing;
+    private ComboBox<BorrowingDTO> cmbBorrowing;
 
     @FXML
     private DatePicker dpReturnDate;
@@ -66,7 +66,7 @@ public class ReturnBookPageController {
         }
     }
 
-    private void showDetails(Borrowing b) {
+    private void showDetails(BorrowingDTO b) {
         if (b == null) {
             lblMember.setText("-");
             lblBook.setText("-");
