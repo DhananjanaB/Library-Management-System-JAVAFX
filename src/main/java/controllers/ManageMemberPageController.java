@@ -1,6 +1,6 @@
 package controllers;
 
-import entity.Member;
+import dto.MemberDTO;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -19,22 +19,22 @@ import java.sql.SQLException;
 public class ManageMemberPageController {
 
     @FXML
-    private TableView<Member> table;
+    private TableView<MemberDTO> table;
 
     @FXML
-    private TableColumn<Member, String> id;
+    private TableColumn<MemberDTO, String> id;
 
     @FXML
-    private TableColumn<Member, String> name;
+    private TableColumn<MemberDTO, String> name;
 
     @FXML
-    private TableColumn<Member, String> email;
+    private TableColumn<MemberDTO, String> email;
 
     @FXML
-    private TableColumn<Member, String> phone;
+    private TableColumn<MemberDTO, String> phone;
 
     @FXML
-    private TableColumn<Member, String> address;
+    private TableColumn<MemberDTO, String> address;
 
     @FXML
     private TextField txtSearch;
@@ -55,7 +55,7 @@ public class ManageMemberPageController {
     private TextField txtAddress;
 
     private final MemberService memberService = new MemberService();
-    private final ObservableList<Member> members = FXCollections.observableArrayList();
+    private final ObservableList<MemberDTO> members = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -65,7 +65,7 @@ public class ManageMemberPageController {
         phone.setCellValueFactory(new PropertyValueFactory<>("phone"));
         address.setCellValueFactory(new PropertyValueFactory<>("address"));
 
-        FilteredList<Member> filtered = new FilteredList<>(members, m -> true);
+        FilteredList<MemberDTO> filtered = new FilteredList<>(members, m -> true);
         table.setItems(filtered);
 
         txtSearch.textProperty().addListener((obs, oldValue, newValue) -> {
@@ -96,8 +96,9 @@ public class ManageMemberPageController {
             return;
         }
         try {
-            memberService.updateMember(txtMemberId.getText(), txtFullName.getText(),
+            MemberDTO dto = new MemberDTO(txtMemberId.getText(), txtFullName.getText(),
                     txtEmail.getText(), txtPhone.getText(), txtAddress.getText());
+            memberService.updateMember(dto);
             new Alert(Alert.AlertType.INFORMATION, "Member updated").show();
             loadMembers();
         } catch (IllegalArgumentException e) {
@@ -110,7 +111,7 @@ public class ManageMemberPageController {
 
     @FXML
     void btndeleteOnAction(ActionEvent event) {
-        Member selected = table.getSelectionModel().getSelectedItem();
+        MemberDTO selected = table.getSelectionModel().getSelectedItem();
         if (selected == null) {
             new Alert(Alert.AlertType.WARNING, "Select a member from the table first").show();
             return;

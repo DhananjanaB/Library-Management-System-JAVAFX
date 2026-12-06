@@ -1,5 +1,6 @@
 package controllers;
 
+import dto.MemberDTO;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -37,8 +38,9 @@ public class AddMemberPageController {
     @FXML
     void btnregistermemberOnAction(ActionEvent event) {
         try {
-            memberService.registerMember(txtMemberId.getText(), txtFullName.getText(),
+            MemberDTO dto = new MemberDTO(txtMemberId.getText(), txtFullName.getText(),
                     txtEmail.getText(), txtPhone.getText(), txtAddress.getText());
+            memberService.registerMember(dto);
             new Alert(Alert.AlertType.INFORMATION, "Member registered").show();
             clearForm();
         } catch (IllegalArgumentException e) {

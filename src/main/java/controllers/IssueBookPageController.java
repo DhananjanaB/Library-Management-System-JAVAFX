@@ -1,7 +1,7 @@
 package controllers;
 
 import dto.BookDTO;
-import entity.Member;
+import dto.MemberDTO;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -27,7 +27,7 @@ public class IssueBookPageController {
     private ComboBox<BookDTO> cmbBook;
 
     @FXML
-    private ComboBox<Member> cmbMember;
+    private ComboBox<MemberDTO> cmbMember;
 
     @FXML
     private DatePicker dpDueDate;
