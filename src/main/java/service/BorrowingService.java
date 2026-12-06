@@ -1,6 +1,6 @@
 package service;
 
-import entity.Book;
+import dto.BookDTO;
 import entity.Borrowing;
 import entity.Member;
 import repository.BorrowingRepository;
@@ -13,7 +13,7 @@ public class BorrowingService {
 
     private final BorrowingRepository borrowingRepository = new BorrowingRepository();
 
-    public void issueBook(Member member, Book book, LocalDate issueDate, LocalDate dueDate)
+    public void issueBook(Member member, BookDTO book, LocalDate issueDate, LocalDate dueDate)
             throws SQLException {
         if (member == null) {
             throw new IllegalArgumentException("Select a member");

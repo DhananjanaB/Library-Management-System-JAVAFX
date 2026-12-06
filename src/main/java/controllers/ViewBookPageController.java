@@ -1,6 +1,6 @@
 package controllers;
 
-import entity.Book;
+import dto.BookDTO;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -19,25 +19,25 @@ import java.sql.SQLException;
 public class ViewBookPageController {
 
     @FXML
-    private TableView<Book> table;
+    private TableView<BookDTO> table;
 
     @FXML
-    private TableColumn<Book, String> id;
+    private TableColumn<BookDTO, String> id;
 
     @FXML
-    private TableColumn<Book, String> title;
+    private TableColumn<BookDTO, String> title;
 
     @FXML
-    private TableColumn<Book, String> author;
+    private TableColumn<BookDTO, String> author;
 
     @FXML
-    private TableColumn<Book, String> category;
+    private TableColumn<BookDTO, String> category;
 
     @FXML
-    private TableColumn<Book, Integer> year;
+    private TableColumn<BookDTO, Integer> year;
 
     @FXML
-    private TableColumn<Book, Integer> qty;
+    private TableColumn<BookDTO, Integer> qty;
 
     @FXML
     private TextField txtSearch;
@@ -61,7 +61,7 @@ public class ViewBookPageController {
     private TextField txtQuantity;
 
     private final BookService bookService = new BookService();
-    private final ObservableList<Book> books = FXCollections.observableArrayList();
+    private final ObservableList<BookDTO> books = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -72,7 +72,7 @@ public class ViewBookPageController {
         year.setCellValueFactory(new PropertyValueFactory<>("year"));
         qty.setCellValueFactory(new PropertyValueFactory<>("qty"));
 
-        FilteredList<Book> filtered = new FilteredList<>(books, b -> true);
+        FilteredList<BookDTO> filtered = new FilteredList<>(books, b -> true);
         table.setItems(filtered);
 
         txtSearch.textProperty().addListener((obs, oldValue, newValue) -> {
@@ -104,8 +104,7 @@ public class ViewBookPageController {
             return;
         }
         try {
-            bookService.updateBook(txtBookId.getText(), txtTitle.getText(), txtAuthor.getText(),
-                    txtCategory.getText(), txtYear.getText(), txtQuantity.getText());
+            bookService.updateBook(readForm());
             new Alert(Alert.AlertType.INFORMATION, "Book updated").show();
             loadBooks();
         } catch (IllegalArgumentException e) {
@@ -118,7 +117,7 @@ public class ViewBookPageController {
 
     @FXML
     void btndeleteOnAction(ActionEvent event) {
-        Book selected = table.getSelectionModel().getSelectedItem();
+        BookDTO selected = table.getSelectionModel().getSelectedItem();
         if (selected == null) {
             new Alert(Alert.AlertType.WARNING, "Select a book from the table first").show();
             return;
@@ -146,6 +145,21 @@ public class ViewBookPageController {
     void btnclearOnAction(ActionEvent event) {
         table.getSelectionModel().clearSelection();
         clearForm();
+    }
+
+    /** Builds a BookDTO from the text fields. */
+    private BookDTO readForm() {
+        String yearText = txtYear.getText().trim();
+        String qtyText = txtQuantity.getText().trim();
+        if (yearText.isEmpty() || qtyText.isEmpty()) {
+            throw new IllegalArgumentException("Fill in all the fields");
+        }
+        try {
+            return new BookDTO(txtBookId.getText(), txtTitle.getText(), txtAuthor.getText(),
+                    txtCategory.getText(), Integer.parseInt(yearText), Integer.parseInt(qtyText));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Year and quantity must be numbers");
+        }
     }
 
     private void clearForm() {

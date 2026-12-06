@@ -1,5 +1,6 @@
 package service;
 
+import dto.BookDTO;
 import entity.Book;
 import repository.BookRepository;
 
@@ -10,50 +11,49 @@ public class BookService {
 
     private final BookRepository bookRepository = new BookRepository();
 
-    public void addBook(String id, String title, String author, String category,
-                        String yearText, String qtyText) throws SQLException {
-        Book book = buildBook(id, title, author, category, yearText, qtyText);
-        if (bookRepository.exists(book.getId())) {
-            throw new IllegalArgumentException("Book ID " + book.getId() + " already exists");
+    public void addBook(BookDTO dto) throws SQLException {
+        validate(dto);
+        if (bookRepository.exists(dto.getId().trim())) {
+            throw new IllegalArgumentException("Book ID " + dto.getId().trim() + " already exists");
         }
-        bookRepository.save(book);
+        bookRepository.save(toEntity(dto));
     }
 
-    public void updateBook(String id, String title, String author, String category,
-                           String yearText, String qtyText) throws SQLException {
-        bookRepository.update(buildBook(id, title, author, category, yearText, qtyText));
+    public void updateBook(BookDTO dto) throws SQLException {
+        validate(dto);
+        bookRepository.update(toEntity(dto));
     }
 
     public void deleteBook(String id) throws SQLException {
         bookRepository.delete(id);
     }
 
-    public List<Book> getAllBooks() throws SQLException {
-        return bookRepository.findAll();
+    public List<BookDTO> getAllBooks() throws SQLException {
+        return bookRepository.findAll().stream().map(this::toDto).toList();
     }
 
-    private Book buildBook(String id, String title, String author, String category,
-                           String yearText, String qtyText) {
-        if (id.trim().isEmpty() || title.trim().isEmpty() || author.trim().isEmpty()
-                || category.trim().isEmpty() || yearText.trim().isEmpty() || qtyText.trim().isEmpty()) {
+    private void validate(BookDTO dto) {
+        if (dto.getId().trim().isEmpty() || dto.getTitle().trim().isEmpty()
+                || dto.getAuthor().trim().isEmpty() || dto.getCategory().trim().isEmpty()) {
             throw new IllegalArgumentException("Fill in all the fields");
         }
-
-        int year;
-        int qty;
-        try {
-            year = Integer.parseInt(yearText.trim());
-            qty = Integer.parseInt(qtyText.trim());
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Year and quantity must be numbers");
-        }
-
-        if (year < 1000 || year > java.time.Year.now().getValue()) {
+        if (dto.getYear() < 1000 || dto.getYear() > java.time.Year.now().getValue()) {
             throw new IllegalArgumentException("Enter a valid published year");
         }
-        if (qty < 1) {
+        if (dto.getQty() < 1) {
             throw new IllegalArgumentException("Quantity must be 1 or more");
         }
-        return new Book(id.trim(), title.trim(), author.trim(), category.trim(), year, qty);
+    }
+
+    /** DTO -> Entity (going to the database). */
+    private Book toEntity(BookDTO dto) {
+        return new Book(dto.getId().trim(), dto.getTitle().trim(), dto.getAuthor().trim(),
+                dto.getCategory().trim(), dto.getYear(), dto.getQty());
+    }
+
+    /** Entity -> DTO (coming from the database). */
+    private BookDTO toDto(Book book) {
+        return new BookDTO(book.getId(), book.getTitle(), book.getAuthor(),
+                book.getCategory(), book.getYear(), book.getQty());
     }
 }

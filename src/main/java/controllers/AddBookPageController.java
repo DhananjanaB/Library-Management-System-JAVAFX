@@ -1,5 +1,6 @@
 package controllers;
 
+import dto.BookDTO;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -40,8 +41,7 @@ public class AddBookPageController {
     @FXML
     void btnaddbookOnAction(ActionEvent event) {
         try {
-            bookService.addBook(txtBookId.getText(), txtTitle.getText(), txtAuthor.getText(),
-                    txtCategory.getText(), txtYear.getText(), txtQuantity.getText());
+            bookService.addBook(readForm());
             new Alert(Alert.AlertType.INFORMATION, "Book added").show();
             clearForm();
         } catch (IllegalArgumentException e) {
@@ -55,6 +55,21 @@ public class AddBookPageController {
     @FXML
     void btnclearOnAction(ActionEvent event) {
         clearForm();
+    }
+
+    /** Builds a BookDTO from the text fields. */
+    private BookDTO readForm() {
+        String yearText = txtYear.getText().trim();
+        String qtyText = txtQuantity.getText().trim();
+        if (yearText.isEmpty() || qtyText.isEmpty()) {
+            throw new IllegalArgumentException("Fill in all the fields");
+        }
+        try {
+            return new BookDTO(txtBookId.getText(), txtTitle.getText(), txtAuthor.getText(),
+                    txtCategory.getText(), Integer.parseInt(yearText), Integer.parseInt(qtyText));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Year and quantity must be numbers");
+        }
     }
 
     private void clearForm() {

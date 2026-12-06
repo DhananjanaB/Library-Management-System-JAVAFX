@@ -1,6 +1,6 @@
 package controllers;
 
-import entity.Book;
+import dto.BookDTO;
 import entity.Member;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -24,7 +24,7 @@ public class IssueBookPageController {
     private Button btnissuebook;
 
     @FXML
-    private ComboBox<Book> cmbBook;
+    private ComboBox<BookDTO> cmbBook;
 
     @FXML
     private ComboBox<Member> cmbMember;
